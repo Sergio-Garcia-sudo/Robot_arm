@@ -1,0 +1,38 @@
+#ifndef MOTORES_H
+#define MOTORES_H
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "driver/rmt_tx.h"
+
+typedef struct {
+    int joint_num;  
+    int position;   
+} motor_command_t;
+
+
+extern QueueHandle_t motor_queue;
+extern int64_t J1_pos;
+extern int64_t J2_pos;
+extern int64_t J3_pos;
+extern int64_t J4_pos;
+extern int64_t J5_pos;
+
+extern rmt_channel_handle_t motor_chan_J1;
+extern rmt_channel_handle_t motor_chan_J2;
+extern rmt_channel_handle_t motor_chan_J3;
+extern rmt_channel_handle_t motor_chan_J4;
+extern rmt_channel_handle_t motor_chan_J5;
+
+extern rmt_encoder_handle_t uniform_encoder;
+extern rmt_encoder_handle_t accel_encoder;
+extern rmt_encoder_handle_t decel_encoder;
+
+
+void uart_rx_task(void *pvParameters);
+void motor_control_task(void *pvParameters);
+uint32_t degrees_to_steps(uint32_t degrees , uint32_t steps_per_revolution, uint8_t motor_teeth, uint8_t output_teeth, uint8_t microstepping);
+void rmt_send_steps(uint32_t steps, rmt_channel_handle_t motor_channel);
+
+
+#endif // MOTORES_H
