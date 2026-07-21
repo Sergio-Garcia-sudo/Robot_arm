@@ -1,17 +1,20 @@
 #include <stdio.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"    
 #include "motor.h"
 #include "driver/gpio.h"
 #include "driver/rmt_tx.h"
 #include "esp_log.h"
 #include "stepper_motor_encoder.h"
+#include "driver/ledc.h"
+#include "driver/pulse_cnt.h"
 
 /*-------------------------------------------------------------------------------------------*/
 #define STEP_MOTOR_GPIO_EN 1
 #define STEP_MOTOR_SPR 200
 #define STEP_MOTOR_TEETH 10
-#define STEP_MOTOR_MICROSTEPPING 1
+#define STEP_MOTOR_MICROSTEPPING 2
 
 #define STEP_MOTOR_GPIO_DIR_J1 4
 #define STEP_MOTOR_GPIO_STEP_J1 5
@@ -50,9 +53,9 @@
 #define J5_DIR_COUNTERCLOCKWISE 1
 
 #define UART_PORT UART_NUM_0
-#define MAX_STEP_RAMP 50
+#define MAX_STEP_RAMP 25 
 /*---------------------------------------------------------------*/
-const static uint32_t uniform_speed_hz = 500;
+const static uint32_t uniform_speed_hz = 175;
 
 int64_t J1_pos = 0;
 int64_t J2_pos = 0; 
@@ -69,6 +72,11 @@ rmt_channel_handle_t motor_chan_J5 = NULL;
 rmt_encoder_handle_t uniform_encoder = NULL;
 rmt_encoder_handle_t decel_encoder = NULL;
 rmt_encoder_handle_t accel_encoder = NULL;
+
+ pcnt_unit_handle_t pcnt_motor_unit_J5 = NULL;
+ SemaphoreHandle_t motor_done_sem_J5 = NULL;
+ pcnt_channel_handle_t pcnt_chan_J5 = NULL;
+
 /*----------------------------------------------------------------*/
 
 void app_main(void)
@@ -123,16 +131,6 @@ void app_main(void)
     ESP_ERROR_CHECK(rmt_new_tx_channel(&motor_chan_J4_config, &motor_chan_J4));
     ESP_LOGI("Motor Control", "RMT channel for J4 created successfully.");
 
-    /*rmt_tx_channel_config_t motor_chan_J5_config = {
-        .gpio_num = STEP_MOTOR_GPIO_STEP_J5,
-        .clk_src = RMT_CLK_SRC_DEFAULT,
-        .resolution_hz = STEP_MOTOR_RESOLUTION_HZ,
-        .mem_block_symbols = 48,
-        .trans_queue_depth = 10,
-    };
-    ESP_ERROR_CHECK(rmt_new_tx_channel(&motor_chan_J5_config, &motor_chan_J5));
-    ESP_LOGI("Motor Control", "RMT channel for J5 created successfully.");*/                                    
-    // Set direction for each motor
 
     gpio_set_level(STEP_MOTOR_GPIO_DIR_J1, J1_DIR_CLOCKWISE);
     gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_L, J2_L_DIR_CLOCKWISE);
@@ -155,7 +153,7 @@ void app_main(void)
     ESP_ERROR_CHECK(rmt_new_stepper_motor_uniform_encoder(&uniform_encoder_config, &uniform_encoder));
 
             stepper_motor_curve_encoder_config_t accel_encoder_config = {
-            .start_freq_hz = 100,
+            .start_freq_hz = 150,
             .end_freq_hz = uniform_speed_hz,
             .sample_points = MAX_STEP_RAMP,
             .resolution = STEP_MOTOR_RESOLUTION_HZ,
@@ -164,7 +162,7 @@ void app_main(void)
 
         stepper_motor_curve_encoder_config_t decel_encoder_config = {
             .start_freq_hz = uniform_speed_hz,
-            .end_freq_hz = 100,
+            .end_freq_hz = 150,
             .sample_points = MAX_STEP_RAMP,
             .resolution = STEP_MOTOR_RESOLUTION_HZ,
         };

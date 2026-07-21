@@ -1,4 +1,7 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
-  "idf.extensionActivationMode": "always"
+  "idf.extensionActivationMode": "always",
+  "idf.currentSetup": "C:\\Users\\serga\\esp\\v5.5.1\\esp-idf",
+  "idf.portWin": "COM3",
+  "idf.flashType": "UART"
 }

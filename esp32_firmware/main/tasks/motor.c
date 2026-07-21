@@ -10,7 +10,7 @@
 #define STEP_MOTOR_GPIO_EN 1
 #define STEP_MOTOR_SPR 200
 #define STEP_MOTOR_TEETH 10
-#define STEP_MOTOR_MICROSTEPPING 1
+#define STEP_MOTOR_MICROSTEPPING 2
 
 #define STEP_MOTOR_GPIO_DIR_J1 4
 #define STEP_MOTOR_GPIO_STEP_J1 5
@@ -49,7 +49,7 @@
 #define J5_DIR_COUNTERCLOCKWISE 1
 
 #define UART_PORT UART_NUM_0
-#define MAX_STEP_RAMP 50
+#define MAX_STEP_RAMP 25
 /*-------------------------------------------------------------------------------------------------------*/
 
 QueueHandle_t motor_queue = NULL;
@@ -177,8 +177,7 @@ void motor_control_task(void *pvParameters){
                         rmt_send_steps(degrees_to_steps(abs(movementJ4), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J4, STEP_MOTOR_MICROSTEPPING), motor_chan_J4);
                     }
                     ESP_LOGI("MOTOR_DEBUG", "El valor de J4_old_pos es: %ld", (long)J4_old_pos);
-                    break;
-                /*    
+                    break;  
                 case 5:
                     J5_pos = received_cmd.position;
                     movementJ5 = J5_pos - J5_old_pos;
@@ -190,10 +189,9 @@ void motor_control_task(void *pvParameters){
                     J5_old_pos = J5_pos;
                     ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING));
                     if(movementJ5 != 0){
-                        rmt_send_steps(degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING), motor_chan_J5);
+                        pcnt_send_steps(degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING));
                     }
                     break;
-                */
                 default:
                     ESP_LOGW("Motor Control", "Invalid joint number: %d", received_cmd.joint_num);
             }
