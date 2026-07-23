@@ -67,7 +67,7 @@ void rmt_send_steps(uint32_t steps, rmt_channel_handle_t motor_channel) {
 
 static bool IRAM_ATTR pcnt_reach_step(pcnt_unit_handle_t unit, const pcnt_watch_event_data_t *edata, void *user_ctx){
     ledc_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0);
-
+    pcnt_J5_running = false;
     BaseType_t high_task_wakeup = pdFALSE;
     xSemaphoreGiveFromISR(motor_done_sem_J5, &high_task_wakeup);
 
@@ -135,5 +135,7 @@ void pcnt_send_steps(uint32_t steps) {
     ledc_set_freq(LEDC_LOW_SPEED_MODE, LEDC_TIMER_0, UNIFORM_SPEED_HZ);
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 512);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+
+    pcnt_J5_running = true;
 
 }

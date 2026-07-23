@@ -77,12 +77,14 @@ rmt_encoder_handle_t accel_encoder = NULL;
  SemaphoreHandle_t motor_done_sem_J5 = NULL;
  pcnt_channel_handle_t pcnt_chan_J5 = NULL;
 
+ bool pcnt_J5_running = false;
+
 /*----------------------------------------------------------------*/
 
 void app_main(void)
 {
 
-    //DIR pins
+    //DIR pins configuration
     gpio_config_t en_dir_gpio_config = {
         .mode = GPIO_MODE_OUTPUT,
         .intr_type = GPIO_INTR_DISABLE,
@@ -90,7 +92,7 @@ void app_main(void)
     };
     ESP_ERROR_CHECK(gpio_config(&en_dir_gpio_config));
 
-    //RMT
+    //RMT channel configuration
     rmt_tx_channel_config_t motor_chan_J1_config = {
         .gpio_num = STEP_MOTOR_GPIO_STEP_J1,
         .clk_src = RMT_CLK_SRC_DEFAULT,
@@ -131,7 +133,7 @@ void app_main(void)
     ESP_ERROR_CHECK(rmt_new_tx_channel(&motor_chan_J4_config, &motor_chan_J4));
     ESP_LOGI("Motor Control", "RMT channel for J4 created successfully.");
 
-
+    //Set direction levels
     gpio_set_level(STEP_MOTOR_GPIO_DIR_J1, J1_DIR_CLOCKWISE);
     gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_L, J2_L_DIR_CLOCKWISE);
     gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_R, J2_R_DIR_CLOCKWISE);
@@ -144,7 +146,9 @@ void app_main(void)
     ESP_ERROR_CHECK(rmt_enable(motor_chan_J2));
     ESP_ERROR_CHECK(rmt_enable(motor_chan_J3));
     ESP_ERROR_CHECK(rmt_enable(motor_chan_J4));
-    /*ESP_ERROR_CHECK(rmt_enable(motor_chan_J5));*/
+
+
+    //RMT Encoder
 
     stepper_motor_uniform_encoder_config_t uniform_encoder_config = {
         .resolution = STEP_MOTOR_RESOLUTION_HZ,
@@ -168,8 +172,18 @@ void app_main(void)
         };
         ESP_ERROR_CHECK(rmt_new_stepper_motor_curve_encoder(&decel_encoder_config, &decel_encoder));
 
-    //Enable Queue
+    
+    // PCNT joint 5 configuration
+
+    setup_motor_J5();
+
+    //Enable motor and joints Queues
     motor_queue = xQueueCreate(10, sizeof(motor_command_t));
+    motor_J1_queue = xQueueCreate(10, sizeof(motor_command_t));
+    motor_J2_queue = xQueueCreate(10, sizeof(motor_command_t));
+    motor_J3_queue = xQueueCreate(10, sizeof(motor_command_t));
+    motor_J4_queue = xQueueCreate(10, sizeof(motor_command_t));
+    motor_J5_queue = xQueueCreate(10, sizeof(motor_command_t));
     
     if (motor_queue != NULL) {
         xTaskCreatePinnedToCore(uart_rx_task, "uart_rx_task", 4096, NULL, 5, NULL, 0);

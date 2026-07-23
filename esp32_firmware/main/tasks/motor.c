@@ -53,6 +53,13 @@
 /*-------------------------------------------------------------------------------------------------------*/
 
 QueueHandle_t motor_queue = NULL;
+QueueHandle_t motor_J1_queue = NULL;
+QueueHandle_t motor_J2_queue = NULL;
+QueueHandle_t motor_J3_queue = NULL;
+QueueHandle_t motor_J4_queue = NULL;
+QueueHandle_t motor_J5_queue = NULL;
+
+
 int64_t J1_old_pos = 0;
 int64_t J2_old_pos = 0;
 int64_t J3_old_pos = 0;
@@ -90,9 +97,23 @@ void uart_rx_task(void *pvParameters)
                         cmd.joint_num = rx_read[1] - '0'; // Convierte el char '1'-'5' a int 1-5
                         cmd.position = atoi(&rx_read[2]); // Toma el número que sigue
                         
-                        // Enviamos el comando a la cola de motores
-                        // Si la cola está llena, espera un máximo de 10ms
-                        xQueueSend(motor_queue, &cmd, 10 / portTICK_PERIOD_MS);
+                        switch(cmd.joint_num){
+                            case 1:
+                                xQueueSend(motor_J1_queue, &cmd, 10 / portTICK_PERIOD_MS);
+                                break;
+                            case 2:
+                                xQueueSend(motor_J2_queue, &cmd, 10 / portTICK_PERIOD_MS);
+                                break;
+                            case 3:
+                                xQueueSend(motor_J3_queue, &cmd, 10 / portTICK_PERIOD_MS);
+                                break;
+                            case 4:
+                                xQueueSend(motor_J4_queue, &cmd, 10 / portTICK_PERIOD_MS);
+                                break;
+                            case 5:
+                                xQueueSend(motor_J5_queue, &cmd, 10 / portTICK_PERIOD_MS);
+                                break;
+                        }
                     }
                 }
             }
@@ -112,90 +133,107 @@ void motor_control_task(void *pvParameters){
     int32_t movementJ1, movementJ2, movementJ3, movementJ4, movementJ5;
 
     while(1){
-        if(xQueueReceive(motor_queue, &received_cmd, portMAX_DELAY) == pdTRUE){
-            ESP_LOGI("Motor Control", "Received command for Joint %d: Move to position %d", received_cmd.joint_num, received_cmd.position);
 
-            switch(received_cmd.joint_num){
-                case 1:
-                    J1_pos = received_cmd.position;
-                    movementJ1 = J1_pos - J1_old_pos;
-                    if(movementJ1 >= 0){
+        /*JOINT 1*/
+
+        if(rmt_tx_wait_all_done(motor_chan_J1, 0) == ESP_OK){
+            if(xQueueReceive(motor_J1_queue, &received_cmd, 0) == pdTRUE){
+                J1_pos = received_cmd.position;
+                movementJ1 = J1_pos - J1_old_pos;
+                if(movementJ1 >= 0){
                         gpio_set_level(STEP_MOTOR_GPIO_DIR_J1, J1_DIR_CLOCKWISE);
-                    } else {
+                } else {
                         gpio_set_level(STEP_MOTOR_GPIO_DIR_J1, J1_DIR_COUNTERCLOCKWISE);
-                    }
-                    J1_old_pos = J1_pos;
-                    ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ1), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J1, STEP_MOTOR_MICROSTEPPING));
-                    if(movementJ1 != 0){
-                        rmt_send_steps(degrees_to_steps(abs(movementJ1), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J1, STEP_MOTOR_MICROSTEPPING), motor_chan_J1);
-                    }
-                    ESP_LOGI("MOTOR_DEBUG", "El valor de J1_old_pos es: %ld", (long)J1_old_pos);
-                    break;
-                case 2:
-                    J2_pos = received_cmd.position;
-                    movementJ2 = J2_pos - J2_old_pos;
-                    if(movementJ2 > 0){
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_R, J2_R_DIR_COUNTERCLOCKWISE); // Opuesto para que sumen fuerza
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_L, J2_L_DIR_COUNTERCLOCKWISE);
-                    } else {
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_R, J2_R_DIR_CLOCKWISE); // Opuesto para que sumen fuerza
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_L, J2_L_DIR_CLOCKWISE);
-                    }
-                    ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ2), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J2, STEP_MOTOR_MICROSTEPPING));
-                    if(movementJ2 != 0){
-                        rmt_send_steps(degrees_to_steps(abs(movementJ2), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J2, STEP_MOTOR_MICROSTEPPING), motor_chan_J2);
-                    }
-                    J2_old_pos = J2_pos;
-                    ESP_LOGI("MOTOR_DEBUG", "El valor de J2_old_pos es: %ld", (long)J2_old_pos);
-                    break;
-                case 3:
-                    J3_pos = received_cmd.position;
-                    movementJ3 = J3_pos - J3_old_pos;
-                    if(movementJ3 > 0){
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J3, J3_DIR_CLOCKWISE);
-                    } else {
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J3, J3_DIR_COUNTERCLOCKWISE);
-                    }
-                    J3_old_pos = J3_pos;
-                    ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ3), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J3, STEP_MOTOR_MICROSTEPPING));
-                    if(movementJ3 != 0){
-                        rmt_send_steps(degrees_to_steps(abs(movementJ3), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J3, STEP_MOTOR_MICROSTEPPING), motor_chan_J3);
-                    }
-                    ESP_LOGI("MOTOR_DEBUG", "El valor de J3_old_pos es: %ld", (long)J3_old_pos);
-                    break;
-                case 4:
-                    J4_pos = received_cmd.position;
-                    movementJ4 = J4_pos - J4_old_pos;
-                    if(movementJ4 > 0){
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J4, J4_DIR_CLOCKWISE);
-                    } else {
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J4, J4_DIR_COUNTERCLOCKWISE);
-                    }
-                    J4_old_pos = J4_pos;
-                    ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ4), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J4, STEP_MOTOR_MICROSTEPPING));
-                    if(movementJ4 != 0){
-                        rmt_send_steps(degrees_to_steps(abs(movementJ4), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J4, STEP_MOTOR_MICROSTEPPING), motor_chan_J4);
-                    }
-                    ESP_LOGI("MOTOR_DEBUG", "El valor de J4_old_pos es: %ld", (long)J4_old_pos);
-                    break;  
-                case 5:
-                    J5_pos = received_cmd.position;
-                    movementJ5 = J5_pos - J5_old_pos;
-                    if(movementJ5 > 0){
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J5, J5_DIR_CLOCKWISE);
-                    } else {
-                        gpio_set_level(STEP_MOTOR_GPIO_DIR_J5, J5_DIR_COUNTERCLOCKWISE);
-                    }
-                    J5_old_pos = J5_pos;
-                    ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING));
-                    if(movementJ5 != 0){
-                        pcnt_send_steps(degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING));
-                    }
-                    break;
-                default:
-                    ESP_LOGW("Motor Control", "Invalid joint number: %d", received_cmd.joint_num);
+                }
+                J1_old_pos = J1_pos;
+                ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ1), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J1, STEP_MOTOR_MICROSTEPPING));
+                if(movementJ1 != 0){
+                    rmt_send_steps(degrees_to_steps(abs(movementJ1), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J1, STEP_MOTOR_MICROSTEPPING), motor_chan_J1);
+                }
+                ESP_LOGI("MOTOR_DEBUG", "El valor de J1_old_pos es: %ld", (long)J1_old_pos);
             }
         }
+
+        /*JOINT 2*/
+        if(rmt_tx_wait_all_done(motor_chan_J2, 0) == ESP_OK){
+            if(xQueueReceive(motor_J2_queue, &received_cmd, 0) == pdTRUE){
+                J2_pos = received_cmd.position;
+                movementJ2 = J2_pos - J2_old_pos;
+                if(movementJ2 > 0){
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_R, J2_R_DIR_COUNTERCLOCKWISE); // Opuesto para que sumen fuerza
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_L, J2_L_DIR_COUNTERCLOCKWISE);
+                } else {
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_R, J2_R_DIR_CLOCKWISE); // Opuesto para que sumen fuerza
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J2_L, J2_L_DIR_CLOCKWISE);
+                }
+                ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ2), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J2, STEP_MOTOR_MICROSTEPPING));
+                if(movementJ2 != 0){
+                    rmt_send_steps(degrees_to_steps(abs(movementJ2), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J2, STEP_MOTOR_MICROSTEPPING), motor_chan_J2);
+                }
+                J2_old_pos = J2_pos;
+                ESP_LOGI("MOTOR_DEBUG", "El valor de J2_old_pos es: %ld", (long)J2_old_pos);
+            }
+        }
+
+        /*JOINT 3*/
+        if(rmt_tx_wait_all_done(motor_chan_J3, 0) == ESP_OK){
+            if(xQueueReceive(motor_J3_queue, &received_cmd, 0) == pdTRUE){
+                J3_pos = received_cmd.position;
+                movementJ3 = J3_pos - J3_old_pos;
+                if(movementJ3 > 0){
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J3, J3_DIR_CLOCKWISE);
+                } else {
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J3, J3_DIR_COUNTERCLOCKWISE);
+                }
+                J3_old_pos = J3_pos;
+                ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ3), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J3, STEP_MOTOR_MICROSTEPPING));
+                if(movementJ3 != 0){
+                    rmt_send_steps(degrees_to_steps(abs(movementJ3), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J3, STEP_MOTOR_MICROSTEPPING), motor_chan_J3);
+                }
+                ESP_LOGI("MOTOR_DEBUG", "El valor de J3_old_pos es: %ld", (long)J3_old_pos);
+            }
+        }
+        /*JOINT 4*/
+
+        if(rmt_tx_wait_all_done(motor_chan_J4, 0) == ESP_OK){
+            if(xQueueReceive(motor_J4_queue, &received_cmd, 0) == pdTRUE){
+                J4_pos = received_cmd.position;
+                movementJ4 = J4_pos - J4_old_pos;
+                if(movementJ4 > 0){
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J4, J4_DIR_CLOCKWISE);
+                } else {
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J4, J4_DIR_COUNTERCLOCKWISE);
+                }
+                J4_old_pos = J4_pos;
+                ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ4), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J4, STEP_MOTOR_MICROSTEPPING));
+                if(movementJ4 != 0){
+                    rmt_send_steps(degrees_to_steps(abs(movementJ4), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J4, STEP_MOTOR_MICROSTEPPING), motor_chan_J4);
+                }
+                ESP_LOGI("MOTOR_DEBUG", "El valor de J4_old_pos es: %ld", (long)J4_old_pos);
+            }
+        }
+
+        /*JOINT 5*/
+
+        if(pcnt_J5_running == false){
+            if(xQueueReceive(motor_J5_queue, &received_cmd, 0) == pdTRUE){
+                J5_pos = received_cmd.position;
+                movementJ5 = J5_pos - J5_old_pos;
+                if(movementJ5 > 0){
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J5, J5_DIR_CLOCKWISE);
+                } else {
+                    gpio_set_level(STEP_MOTOR_GPIO_DIR_J5, J5_DIR_COUNTERCLOCKWISE);
+                }
+                J5_old_pos = J5_pos;
+                ESP_LOGI("Motor Control","STEPS %d", degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING));
+                if(movementJ5 != 0){
+                    pcnt_send_steps(degrees_to_steps(abs(movementJ5), STEP_MOTOR_SPR, STEP_MOTOR_TEETH, STEP_MOTOR_OUTPUT_TEETH_J5, STEP_MOTOR_MICROSTEPPING));
+                }                
+            }
+
+        }
+
+        vTaskDelay(2 / portTICK_PERIOD_MS);
     }
 }
 

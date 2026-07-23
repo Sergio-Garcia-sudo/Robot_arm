@@ -14,6 +14,15 @@ typedef struct {
 
 
 extern QueueHandle_t motor_queue;
+extern QueueHandle_t motor_J1_queue;
+extern QueueHandle_t motor_J2_queue;
+extern QueueHandle_t motor_J3_queue;
+extern QueueHandle_t motor_J4_queue;
+extern QueueHandle_t motor_J5_queue;
+
+extern bool pcnt_J5_running;
+
+
 extern int64_t J1_pos;
 extern int64_t J2_pos;
 extern int64_t J3_pos;
@@ -39,5 +48,6 @@ void motor_control_task(void *pvParameters);
 uint32_t degrees_to_steps(uint32_t degrees , uint32_t steps_per_revolution, uint8_t motor_teeth, uint8_t output_teeth, uint8_t microstepping);
 void rmt_send_steps(uint32_t steps, rmt_channel_handle_t motor_channel);
 void pcnt_send_steps(uint32_t steps);
+void setup_motor_J5(void);
 
 #endif // MOTORES_H
