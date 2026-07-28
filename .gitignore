@@ -87,10 +87,3 @@ log/
 .colcon/
 COLCON_IGNORE
 
-# System and editor
-.vscode/*
-!.vscode/tasks.json
-!.vscode/launch.json
-.DS_Store
-*.swp
-*~
