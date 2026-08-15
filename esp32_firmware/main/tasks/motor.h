@@ -8,19 +8,19 @@
 #include "driver/pulse_cnt.h"
 
 typedef struct {
-    int joint_num;  
-    int position;   
-} motor_command_t;
+    float pos[5]; 
+} robot_pose_t;
 
 
-extern QueueHandle_t motor_queue;
-extern QueueHandle_t motor_J1_queue;
-extern QueueHandle_t motor_J2_queue;
-extern QueueHandle_t motor_J3_queue;
-extern QueueHandle_t motor_J4_queue;
-extern QueueHandle_t motor_J5_queue;
+typedef struct {
+    float target_angle;   
+    float current_angle;  
+} joint_state_t;
 
-extern bool pcnt_J5_running;
+
+extern QueueHandle_t joint_trajectory_queue;
+
+extern volatile bool pcnt_J5_running;
 
 
 extern int64_t J1_pos;
@@ -40,7 +40,6 @@ extern rmt_encoder_handle_t accel_encoder;
 extern rmt_encoder_handle_t decel_encoder;
 
 extern pcnt_unit_handle_t pcnt_motor_unit_J5;
-extern SemaphoreHandle_t motor_done_sem_J5;
 extern pcnt_channel_handle_t pcnt_chan_J5;
 
 void uart_rx_task(void *pvParameters);

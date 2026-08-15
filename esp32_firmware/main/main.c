@@ -74,10 +74,10 @@ rmt_encoder_handle_t decel_encoder = NULL;
 rmt_encoder_handle_t accel_encoder = NULL;
 
  pcnt_unit_handle_t pcnt_motor_unit_J5 = NULL;
- SemaphoreHandle_t motor_done_sem_J5 = NULL;
  pcnt_channel_handle_t pcnt_chan_J5 = NULL;
+ QueueHandle_t joint_trajectory_queue = NULL;
 
- bool pcnt_J5_running = false;
+ volatile bool pcnt_J5_running = false;
 
 /*----------------------------------------------------------------*/
 
@@ -178,17 +178,12 @@ void app_main(void)
     setup_motor_J5();
 
     //Enable motor and joints Queues
-    motor_queue = xQueueCreate(10, sizeof(motor_command_t));
-    motor_J1_queue = xQueueCreate(10, sizeof(motor_command_t));
-    motor_J2_queue = xQueueCreate(10, sizeof(motor_command_t));
-    motor_J3_queue = xQueueCreate(10, sizeof(motor_command_t));
-    motor_J4_queue = xQueueCreate(10, sizeof(motor_command_t));
-    motor_J5_queue = xQueueCreate(10, sizeof(motor_command_t));
+    QueueHandle_t joint_trajectory_queue = xQueueCreate(1, sizeof(robot_pose_t));
     
-    if (motor_queue != NULL) {
-        xTaskCreatePinnedToCore(uart_rx_task, "uart_rx_task", 4096, NULL, 5, NULL, 0);
+    if (joint_trajectory_queue != NULL) {
+        xTaskCreatePinnedToCore(uart_rx_task, "uart_rx_task", 4096, NULL, 10, NULL, 0);
         ESP_LOGI("Motor Control", "UART RX task created successfully.");
-        xTaskCreatePinnedToCore(motor_control_task, "motor_control_task", 4096, NULL, 5, NULL, 1);
+        xTaskCreatePinnedToCore(motor_control_task, "motor_control_task", 4096, NULL, 8, NULL, 1);
         ESP_LOGI("Motor Control", "Motor control task created successfully.");
 
     }

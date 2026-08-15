@@ -7,9 +7,21 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(robot_arm_interfaces REQUIRED)
+find_package(std_msgs REQUIRED)
+
+add_executable(teleop_controller src/teleop_controller.cpp)
+add_executable(angles_sender src/angles_sender.cpp)
+
+ament_target_dependencies(teleop_controller rclcpp  robot_arm_interfaces std_msgs)
+ament_target_dependencies(angles_sender rclcpp std_msgs)
+
+install(TARGETS
+  teleop_controller
+  angles_sender
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

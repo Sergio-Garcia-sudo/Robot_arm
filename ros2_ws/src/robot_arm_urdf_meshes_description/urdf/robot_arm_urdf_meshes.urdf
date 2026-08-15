@@ -4,6 +4,7 @@
      For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
 <robot
   name="robot_arm_urdf_meshes">
+
   <link
     name="base_link">
     <inertial>
@@ -387,4 +388,5 @@
     <axis
       xyz="0 0 0" />
   </joint>
+  
 </robot>

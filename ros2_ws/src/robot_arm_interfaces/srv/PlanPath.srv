@@ -1,0 +1,6 @@
+geometry_msgs/PoseStamped target_pose
+string planning_group
+---
+bool success
+moveit_msgs/RobotTrajectory trajectory
+string message

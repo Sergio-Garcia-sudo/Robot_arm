@@ -3,8 +3,8 @@
 <package format="3">
   <name>robot_arm_driver</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="sergio@todo.todo">sergio</maintainer>
+  <description>Driver for the robot arm</description>
+  <maintainer email="sergarac28@gmail.com">sergio</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -12,6 +12,11 @@
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
+  <depend>rclcpp</depend>
+  <depend>robot_arm_interfaces</depend>
+  <depend>std_msgs</depend>
+
+  
   <export>
     <build_type>ament_cmake</build_type>
   </export>

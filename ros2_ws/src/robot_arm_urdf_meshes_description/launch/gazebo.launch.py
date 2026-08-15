@@ -8,6 +8,15 @@ from launch_ros.actions import Node
 def generate_launch_description():
     pkg_name = 'robot_arm_urdf_meshes_description'
     pkg_share = get_package_share_directory(pkg_name)
+    pkg_parent_dir = os.path.dirname(pkg_share)
+
+    # Inyectamos directamente la ruta en el entorno de Python 
+    # para asegurar que todos los subprocesos (Gazebo) la reciban.
+    for var in ['GZ_SIM_RESOURCE_PATH', 'IGN_GAZEBO_RESOURCE_PATH']:
+        if var in os.environ:
+            os.environ[var] += os.pathsep + pkg_parent_dir
+        else:
+            os.environ[var] = pkg_parent_dir
 
     urdf_path = os.path.join(pkg_share, 'urdf', 'robot_arm_urdf_meshes.urdf')
 
@@ -30,7 +39,7 @@ def generate_launch_description():
         launch_arguments={'gz_args': '-r empty.sdf'}.items()
     )
 
-    # 3. Insertar (spawn) el robot en el simulador usando el tópico /robot_description
+    # 3. Insertar (spawn) el robot en el simulador
     spawn_robot = Node(
         package='ros_gz_sim',
         executable='create',
