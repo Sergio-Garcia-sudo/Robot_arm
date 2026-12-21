@@ -16,11 +16,7 @@
   <depend>moveit_configs_utils</depend>
   <depend>geometry_msgs</depend>
   <depend>moveit_msgs</depend>
-  <depend>rviz_visual_tools</depend>  
   <depend>moveit_ros_planning_interface</depend>
-  <depend>pluginlib</depend>
-  <depend>moveit_visual_tools</depend>
-  <depend>shape_msgs</depend>
   <depend>robot_arm_interfaces</depend>
   
   <test_depend>ament_lint_auto</test_depend>
