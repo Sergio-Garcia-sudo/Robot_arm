@@ -19,8 +19,8 @@ def generate_launch_description():
         [
             Node(
                 package="robot_arm_operation",
-                executable="movelt_planning_service",
-                name="movelt_planning_service",
+                executable="moveit_planning_service",
+                name="moveit_planning_service",
                 output="screen",
                 parameters=[moveit_config.to_dict()],
             )

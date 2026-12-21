@@ -12,14 +12,14 @@ find_package(robot_arm_interfaces REQUIRED)
 find_package(std_msgs REQUIRED)
 
 add_executable(teleop_controller src/teleop_controller.cpp)
-add_executable(angles_sender src/angles_sender.cpp)
+add_executable(uart_bridge src/uart_bridge.cpp)
 
 ament_target_dependencies(teleop_controller rclcpp  robot_arm_interfaces std_msgs)
-ament_target_dependencies(angles_sender rclcpp std_msgs)
+ament_target_dependencies(uart_bridge rclcpp std_msgs)
 
 install(TARGETS
   teleop_controller
-  angles_sender
+  uart_bridge
   DESTINATION lib/${PROJECT_NAME}
 )
 
