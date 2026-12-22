@@ -9,7 +9,7 @@
   </description>
   <author>sergio</author>
   <maintainer email="sergarac28@gmail.com">sergio</maintainer>
-  <license>BSD</license>
+  <license>MIT</license>
 
   <!-- Sistema de compilación de ROS 2 -->
   <buildtool_depend>ament_cmake</buildtool_depend>
