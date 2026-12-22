@@ -26,6 +26,7 @@ A 5-degree-of-freedom robotic arm driven by stepper motors. MoveIt 2 plans the t
 - [UART protocol](#uart-protocol)
 - [Axis configuration](#axis-configuration)
 - [Pending / Future work](#pending--future-work)
+- [Credits](#credits)
 - [License](#license)
 
 ## Architecture
@@ -234,6 +235,12 @@ All values come from [`robot_config.h`](esp32_firmware/main/tasks/robot_config.h
 - [ ] **Package metadata.** `robot_arm_interfaces` and `robot_arm_operation` still have `TODO` as the description in their `package.xml`.
 - [ ] **Tests and continuous integration.**
 
+## Credits
+
+The mechanical design is based on the [BCN3D Moveo](https://github.com/BCN3D/BCN3D-Moveo) by BCN3D Technologies, modified by Sergio Garcia to fit the motors that were available.
+
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+The code in this repository (the ESP32 firmware and the ROS 2 packages) is licensed under the [MIT License](LICENSE).
+
+The mechanical design and the STL meshes derived from the BCN3D Moveo keep the license of the original project: the [MIT License](https://github.com/BCN3D/BCN3D-Moveo/blob/master/LICENSE), Copyright (c) 2016 BCN3D Technologies.
